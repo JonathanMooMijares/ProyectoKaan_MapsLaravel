@@ -41,7 +41,7 @@ class Productor extends Model
 
     // public function usuario()
     // {
-    //     return $this->belongsTo(User::class, 'ID_Usuario', 'ID_Usuario');
+    //     return $this->belongsTo(Usuario::class, 'ID_Usuario', 'ID_Usuario');
     // }
 
     public function productos()

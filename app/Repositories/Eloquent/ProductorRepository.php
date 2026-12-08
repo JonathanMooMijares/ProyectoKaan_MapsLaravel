@@ -52,7 +52,8 @@ class ProductorRepository implements ProductorRepositoryInterface
 
     public function getById(int $id)
     {
-        return Productor::with(['usuario', 'ubicaciones', 'productos'])->findOrFail($id);
+        // return Productor::with(['usuario', 'ubicaciones', 'productos'])->findOrFail($id);
+        return Productor::with(['ubicaciones', 'productos'])->findOrFail($id);
     }
 
     public function create(array $data)
@@ -65,7 +66,8 @@ class ProductorRepository implements ProductorRepositoryInterface
         $productor = Productor::findOrFail($id);
         $productor->update($data);
 
-        return $productor->load(['usuario', 'ubicaciones', 'productos']);
+        // return $productor->load(['usuario', 'ubicaciones', 'productos']);
+        return $productor->load(['ubicaciones', 'productos']);
     }
 
     public function delete(int $id)
