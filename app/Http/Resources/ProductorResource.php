@@ -17,11 +17,11 @@ class ProductorResource extends JsonResource
             'slogan' => $this->Slogan,
             'logo' => $this->Logo_URL,
             'estado_verificacion' => $this->Estado_Verificacion,
-            'usuario' => [
-                'nombre' => $this->usuario->Nombre_Usuario ?? null,
-                'telefono' => $this->usuario->Telefono ?? null,
-                'avatar' => $this->usuario->Avatar_URL ?? null,
-            ],
+            // 'usuario' => [
+            //     'nombre' => $this->usuario->Nombre_Usuario ?? null,
+            //     'telefono' => $this->usuario->Telefono ?? null,
+            //     'avatar' => $this->usuario->Avatar_URL ?? null,
+            // ],
             'ubicaciones' => $this->whenLoaded('ubicaciones'),
             'email' => $this->email_contacto, // <-- Nuevo
             'facebook' => $this->facebook, // <-- Nuevo
