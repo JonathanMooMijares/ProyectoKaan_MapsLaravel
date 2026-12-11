@@ -21,6 +21,8 @@ class StoreProductorRequest extends FormRequest
             'ID_Categoria' => 'required|exists:categorias_productos,ID_Categoria', // <-- ojo: en tu código dice 'categorias'
             'Tipo_Actividad' => 'required|in:Agricultura,Ganadería,Apicultura,Pesca,Artesanías,Turismo_Rural',
             'Logo_URL' => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'Imagenes_Instalaciones' => 'nullable|array',
+            'Imagenes_Instalaciones.*' => 'image|mimes:jpeg,png,jpg|max:2048',
             'Descripcion_Negocio' => 'nullable|string',
             'Slogan' => 'nullable|string|max:200',
             'ID_Gubernamental' => 'nullable|string',

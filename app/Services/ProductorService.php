@@ -5,8 +5,6 @@ namespace App\Services;
 use App\Repositories\Interfaces\ProductorRepositoryInterface;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
-use Intervention\Image\Drivers\Gd\Driver;
-use Intervention\Image\ImageManager;
 
 class ProductorService
 {
@@ -34,6 +32,10 @@ class ProductorService
             $data['Logo_URL'] = $this->procesarImagen($data['Logo_URL'], 'logos');
         }
 
+        if (isset($data['Imagenes_Instalaciones']) && is_array($data['Imagenes_Instalaciones'])) {
+            $data['Imagenes_Instalaciones'] = $this->procesarImagenesInstalaciones($data['Imagenes_Instalaciones']);
+        }
+
         return $this->repository->create($data);
     }
 
@@ -41,6 +43,10 @@ class ProductorService
     {
         if (isset($data['Logo_URL']) && $data['Logo_URL'] instanceof UploadedFile) {
             $data['Logo_URL'] = $this->procesarImagen($data['Logo_URL'], 'logos');
+        }
+
+        if (isset($data['Imagenes_Instalaciones']) && is_array($data['Imagenes_Instalaciones'])) {
+            $data['Imagenes_Instalaciones'] = $this->procesarImagenesInstalaciones($data['Imagenes_Instalaciones']);
         }
 
         return $this->repository->update($id, $data);
@@ -51,28 +57,26 @@ class ProductorService
         return $this->repository->delete($id);
     }
 
-    /**
-     * Método privado para procesar y optimizar imágenes.
-     */
-    private function procesarImagen($file, $carpeta)
+    private function procesarImagenesInstalaciones(array $imagenes): array
     {
-        // Inicializar el gestor de imágenes (usando el driver GD)
-        $manager = new ImageManager(new Driver);
+        $urls = [];
 
-        // Leer la imagen subida
-        $image = $manager->read($file);
+        foreach ($imagenes as $imagen) {
+            if ($imagen instanceof UploadedFile) {
+                $urls[] = $this->procesarImagen($imagen, 'instalaciones');
+            }
+        }
 
-        // Redimensionar: Si es más ancha de 800px, la escala proporcionalmente
-        $image->scale(width: 800);
+        return $urls;
+    }
 
-        // Generar un nombre único y la ruta destino (Ej: storage_global/app/public/logos/abc123.jpg)
-        $filename = uniqid().'.'.$file->getClientOriginalExtension();
-        $path = $carpeta.'/'.$filename;
+    /**
+     * Guarda la imagen en el disco público y retorna su URL.
+     */
+    private function procesarImagen(UploadedFile $file, string $carpeta): string
+    {
+        $path = $file->store($carpeta, 'public');
 
-        // Guardar la imagen optimizada en el disco 'public' (que apunta a storage_global)
-        Storage::disk('public')->put($path, (string) $image->toJpeg(80)); // Calidad 80%
-
-        // Retornar la URL pública para guardarla en la Base de Datos
         return Storage::disk('public')->url($path);
     }
 }
