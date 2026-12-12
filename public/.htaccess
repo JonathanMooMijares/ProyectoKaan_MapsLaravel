@@ -4,7 +4,7 @@
     </IfModule>
 
     RewriteEngine On
-    RewriteBase /api/
+    RewriteBase /apiEsc2/
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .
