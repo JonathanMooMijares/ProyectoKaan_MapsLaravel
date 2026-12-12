@@ -27,21 +27,8 @@ class ProductoService
 
     public function crearProducto(array $data)
     {
-        // Manejo de múltiples imágenes
         if (isset($data['URLs_Imagenes']) && is_array($data['URLs_Imagenes'])) {
-            $paths = [];
-            foreach ($data['URLs_Imagenes'] as $image) {
-                if ($image instanceof UploadedFile) {
-                    $path = $image->store('productos', 'public');
-                    $paths[] = Storage::disk('public')->url($path);
-                }
-            }
-            $data['URLs_Imagenes'] = json_encode($paths);
-        }
-
-        // Convertir etiquetas a JSON
-        if (isset($data['Etiquetas']) && is_array($data['Etiquetas'])) {
-            $data['Etiquetas'] = json_encode($data['Etiquetas']);
+            $data['URLs_Imagenes'] = $this->procesarImagenes($data['URLs_Imagenes']);
         }
 
         return $this->repository->create($data);
@@ -50,18 +37,7 @@ class ProductoService
     public function actualizarProducto(int $id, array $data)
     {
         if (isset($data['URLs_Imagenes']) && is_array($data['URLs_Imagenes'])) {
-            $paths = [];
-            foreach ($data['URLs_Imagenes'] as $image) {
-                if ($image instanceof UploadedFile) {
-                    $path = $image->store('productos', 'public');
-                    $paths[] = Storage::disk('public')->url($path);
-                }
-            }
-            $data['URLs_Imagenes'] = json_encode($paths);
-        }
-
-        if (isset($data['Etiquetas']) && is_array($data['Etiquetas'])) {
-            $data['Etiquetas'] = json_encode($data['Etiquetas']);
+            $data['URLs_Imagenes'] = $this->procesarImagenes($data['URLs_Imagenes']);
         }
 
         return $this->repository->update($id, $data);
@@ -70,5 +46,21 @@ class ProductoService
     public function eliminarProducto(int $id)
     {
         return $this->repository->delete($id);
+    }
+
+    // Guarda las imágenes en el disco configurado (FILESYSTEM_DISK: s3 o public) y retorna sus URLs.
+    private function procesarImagenes(array $imagenes): array
+    {
+        $disk = config('filesystems.default', 'public');
+        $urls = [];
+
+        foreach ($imagenes as $image) {
+            if ($image instanceof UploadedFile) {
+                $path = $image->store('productos', $disk);
+                $urls[] = Storage::disk($disk)->url($path);
+            }
+        }
+
+        return $urls;
     }
 }

@@ -70,13 +70,12 @@ class ProductorService
         return $urls;
     }
 
-    /**
-     * Guarda la imagen en el disco público y retorna su URL.
-     */
+    // Guarda la imagen en el disco configurado (FILESYSTEM_DISK: s3 o public) y retorna su enlace
     private function procesarImagen(UploadedFile $file, string $carpeta): string
     {
-        $path = $file->store($carpeta, 'public');
+        $disk = config('filesystems.default', 'public');
+        $path = $file->store($carpeta, $disk);
 
-        return Storage::disk('public')->url($path);
+        return Storage::disk($disk)->url($path);
     }
 }
